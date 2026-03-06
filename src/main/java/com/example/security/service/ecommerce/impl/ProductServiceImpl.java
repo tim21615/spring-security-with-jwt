@@ -15,6 +15,8 @@ import com.example.security.repository.ecommerce.ProductTypeRepository;
 import com.example.security.service.ecommerce.ProductService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -52,12 +54,49 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public List<ProductDTO> getAllAvailableProduct(String searchText) {
 		Optional<List<ProductDTO>> searchList = productRepository.findByProductNameContainingAndAvailable(searchText, true);
-		
+
 		if(searchList.isPresent()) {
 			return searchList.get();
 		}
-		
+
 		return null;
+	}
+
+	@Override
+	public Product createProduct(Product product) {
+		return productRepository.save(product);
+	}
+
+	@Override
+	public Product getProductById(Integer productId) {
+		return productRepository.findById(productId)
+				.orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + productId));
+	}
+
+	@Override
+	public Product updateProduct(Integer productId, Product product) {
+		Product existingProduct = productRepository.findById(productId)
+				.orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + productId));
+
+		// Update fields
+		existingProduct.setProductName(product.getProductName());
+		existingProduct.setProductTypeId(product.getProductTypeId());
+		existingProduct.setProductPrice(product.getProductPrice());
+		existingProduct.setStock(product.getStock());
+		existingProduct.setAvailable(product.getAvailable());
+
+		if (product.getProductPicture() != null) {
+			existingProduct.setProductPicture(product.getProductPicture());
+		}
+
+		return productRepository.save(existingProduct);
+	}
+
+	@Override
+	public void deleteProduct(Integer productId) {
+		Product product = productRepository.findById(productId)
+				.orElseThrow(() -> new EntityNotFoundException("Product not found with id: " + productId));
+		productRepository.delete(product);
 	}
 
 }
