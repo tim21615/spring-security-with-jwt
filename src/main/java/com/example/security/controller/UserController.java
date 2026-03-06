@@ -18,7 +18,13 @@ public class UserController {
 	
 	@GetMapping("/user")
 	public Member getUser(Authentication auth) {
-		
+
 		return memberService.getMember(auth.getName());
+	}
+
+	@GetMapping("/sleep-test")
+	public String sleepTest() throws InterruptedException {
+		Thread.sleep(10000); // Sleep for 10 seconds
+		return "API response after 10 seconds delay";
 	}
 }
